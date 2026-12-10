@@ -10,10 +10,11 @@ Estado verificado antes de publicar:
 
 1. Inicia sesion en [https://pypi.org](https://pypi.org/) (y crea el publisher pendiente en **Account -> Publishing -> Add a new pending publisher**):
    - **PyPI Project Name:** `emite-ec`
-   - **Owner:** `nuroec` (o el owner del repositorio GitHub donde viva `.github/workflows/sdk-python.yml`)
-   - **Repository name:** `facturador-ec` (o `emite`, segun donde se dispare el workflow)
+   - **Owner:** `jonavez` (para `facturador-ec`) o `nuroec` (si publicas desde `emite-python`)
+   - **Repository name:** `facturador-ec` (o `emite-python`)
    - **Workflow name:** `sdk-python.yml`
    - **Environment name:** `pypi`
+   - **Espejo publico oficial:** `https://github.com/nuroec/emite-python` (issues en `https://github.com/nuroec/emite-python/issues`)
 2. En GitHub, crea el Environment `pypi` en **Settings -> Environments** (opcionalmente con aprobacion manual).
 3. Etiqueta y publica:
 

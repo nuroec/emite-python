@@ -11,7 +11,7 @@ Documentacion de referencia:
 - Portal de desarrolladores: [https://developers.emite.ec/](https://developers.emite.ec/)
 - Especificacion OpenAPI 3.1: [https://developers.emite.ec/openapi.json](https://developers.emite.ec/openapi.json)
 - Planes y Sandbox: [https://emite.ec/planes](https://emite.ec/planes)
-- Repositorio fuente: [https://github.com/nuroec/emite](https://github.com/nuroec/emite)
+- Repositorio fuente: [https://github.com/nuroec/emite-python](https://github.com/nuroec/emite-python)
 
 ## Caracteristicas clave
 

@@ -56,8 +56,8 @@ dev = [
 [project.urls]
 Homepage = "https://developers.emite.ec/"
 Documentation = "https://developers.emite.ec/"
-Repository = "https://github.com/nuroec/emite"
-Issues = "https://github.com/nuroec/emite/issues"
+Repository = "https://github.com/nuroec/emite-python"
+Issues = "https://github.com/nuroec/emite-python/issues"
 OpenAPI = "https://developers.emite.ec/openapi.json"
 
 [tool.hatch.version]
