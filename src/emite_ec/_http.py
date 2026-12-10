@@ -60,8 +60,8 @@ def _parsear_retry_after(headers: httpx.Headers) -> Optional[float]:
         pass
     try:
         dt = parsedate_to_datetime(raw)
-        diff = dt.timestamp() - time.time()
-        return max(0.0, diff)
+        diff = float(dt.timestamp()) - time.time()
+        return max(0.0, float(diff))
     except (TypeError, ValueError):
         return None
 
