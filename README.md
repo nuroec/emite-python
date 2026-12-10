@@ -18,7 +18,7 @@ Documentacion de referencia:
 - **Python >= 3.9** con tipado estricto (`py.typed` PEP 561).
 - **Unica dependencia ligera de runtime:** `httpx>=0.25.0,<1.0.0` (cero librerias pesadas como Pydantic en el SDK cliente).
 - **Clientes duales:** `EmiteClient` (sincrono) y `AsyncEmiteClient` (`asyncio`).
-- **Cobertura completa OpenAPI:** los 21 paths (28 operaciones HTTP) de la API B2B, incluyendo los **6 comprobantes SRI** (`01`, `03`, `04`, `05`, `06`, `07`), clientes, productos, catalogos y estado de cuenta.
+- **Cobertura completa OpenAPI:** los 22 paths (29 operaciones HTTP) de la API B2B, incluyendo los **6 comprobantes SRI** (`01`, `03`, `04`, `05`, `06`, `07`), consulta tributaria SRI/Supercias por RUC o cedula, clientes, productos, catalogos y estado de cuenta.
 - **Auto-idempotencia segura (`Idempotency-Key`):** genera UUID v4 automaticamente en emisiones cuando no especificas una llave; reintenta `429` y `5xx` transitorios unicamente cuando existe `Idempotency-Key` activa (regla anti-duplicados).
 - **Verificacion HMAC-SHA256 anti-replay (`emite_ec.webhooks`):** comparacion en tiempo constante (`hmac.compare_digest`) compatible con `X-Facturador-Signature-V2` y fallback opt-in a V1.
 - **Utilidades locales SRI (`emite_ec.sri`):** Modulo 11 de clave de acceso (49 digitos), parser de clave de acceso, validacion de cedula/RUC Ecuador (incluidos RUCs modernos S.A.S. como `1793212860001`) y redondeo bancario `ROUND_HALF_UP` con `Decimal`.
@@ -104,6 +104,7 @@ Adicionalmente:
 - `emite.clientes`: `crear`, `listar`, `obtener`, `actualizar`, `eliminar`.
 - `emite.productos`: `crear`, `listar`, `obtener`, `actualizar`, `eliminar`.
 - `emite.catalogos`: `obtener`, `obtener_retenciones`.
+- `emite.consultas`: `identificacion(numero)` (consulta RUC SRI + Supercias en sociedades `'9'` o cedula con minimizacion LOPDP).
 - `emite.cuenta`: `obtener`, `obtener_estado_suscripcion`.
 
 ## POS: espera sincrona opcional y polling

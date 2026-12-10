@@ -1518,6 +1518,57 @@
           }
         ]
       }
+    },
+    "/api/v1/b2b/consultas/identificacion/{numero}": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Consultar Identificacion B2B",
+        "description": "Consulta pública tributaria y societaria por RUC (13 dígitos) o cédula (10 dígitos).\nReutiliza caché unificada en Redis y aplica minimización estricta LOPDP sin exponer\ncorreo electrónico, teléfono, representante legal ni infracciones.",
+        "operationId": "consultar_identificacion_b2b_api_v1_b2b_consultas_identificacion__numero__get",
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Numero"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultaIdentificacionB2BResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2414,6 +2465,155 @@
         ],
         "title": "ComprobanteResponse",
         "description": "Respuesta de un comprobante. tipo_comprobante es obligatorio porque\nsiempre debe venir de la BD; el default '01' de ComprobanteBase es solo\npara la creacion (donde si no se especifica se asume factura)."
+      },
+      "ConsultaIdentificacionB2BResponse": {
+        "properties": {
+          "identificacion": {
+            "type": "string",
+            "title": "Identificacion",
+            "description": "RUC de 13 dígitos o cédula de 10 dígitos consultada."
+          },
+          "tipo_identificacion": {
+            "type": "string",
+            "title": "Tipo Identificacion",
+            "description": "Código SRI: '04' para RUC, '05' para cédula."
+          },
+          "razon_social": {
+            "type": "string",
+            "title": "Razon Social",
+            "description": "Razón social o nombres completos registrados en el SRI."
+          },
+          "nombre_comercial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Comercial",
+            "description": "Nombre comercial o de fantasía del establecimiento matriz."
+          },
+          "estado_sri": {
+            "type": "string",
+            "title": "Estado Sri",
+            "description": "Estado del contribuyente en el catastro SRI (ej. ACTIVO)."
+          },
+          "obligado_contabilidad": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obligado Contabilidad",
+            "description": "Indicador SRI 'SI' o 'NO'."
+          },
+          "regimen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regimen",
+            "description": "Régimen tributario RIMPE normalizado cuando aplica."
+          },
+          "contribuyente_especial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contribuyente Especial",
+            "description": "Número de resolución como contribuyente especial si aplica."
+          },
+          "agente_retencion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agente Retencion",
+            "description": "Número de resolución como agente de retención si aplica."
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion",
+            "description": "Dirección fiscal oficial (matriz SRI o Supercias en sociedades)."
+          },
+          "ciudad": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ciudad",
+            "description": "Ciudad normalizada extraída de Supercias o dirección SRI."
+          },
+          "establecimientos_activos": {
+            "type": "integer",
+            "title": "Establecimientos Activos",
+            "description": "Cantidad de establecimientos en estado ABIERTO en el SRI.",
+            "default": 0
+          },
+          "cobertura_parcial": {
+            "type": "boolean",
+            "title": "Cobertura Parcial",
+            "description": "True cuando se consulta cédula de 10 dígitos vía RUC <cedula>001.",
+            "default": false
+          },
+          "fuentes_consultadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fuentes Consultadas",
+            "description": "Fuentes consultadas (SRI y opcionalmente SUPERCIAS para sociedades '9')."
+          },
+          "cache_hit": {
+            "type": "boolean",
+            "title": "Cache Hit",
+            "description": "Indica si el resultado provino de caché unificada Redis (TTL 24h).",
+            "default": false
+          },
+          "consultado_en": {
+            "type": "string",
+            "title": "Consultado En",
+            "description": "Marca temporal ISO 8601 en zona horaria America/Guayaquil."
+          }
+        },
+        "type": "object",
+        "required": [
+          "identificacion",
+          "tipo_identificacion",
+          "razon_social",
+          "estado_sri",
+          "consultado_en"
+        ],
+        "title": "ConsultaIdentificacionB2BResponse",
+        "description": "Respuesta minimizada LOPDP para consulta tributaria de RUC o cédula."
       },
       "ConsultaValidezB2BResponse": {
         "properties": {
@@ -5224,6 +5424,13 @@
           "type": {
             "type": "string",
             "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
           }
         },
         "type": "object",

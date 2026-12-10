@@ -1,4 +1,4 @@
-"""Recursos sincronos y asincronos que cubren los 21 paths B2B de EMITE."""
+"""Recursos sincronos y asincronos que cubren los 22 paths B2B de EMITE."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from .models import (
     ClienteResponse,
     ClienteUpdate,
     ComprobanteResponse,
+    ConsultaIdentificacionResponse,
     ConsultaValidezResponse,
     CuentaResponse,
     EliminarResponse,
@@ -789,5 +790,43 @@ class AsyncCuentaResource:
     async def obtener_estado_suscripcion(self, *, timeout: Optional[float] = None) -> CuentaResponse:
         res: CuentaResponse = (
             await self._transport.request(method="GET", path="/suscripcion/estado", timeout=timeout)
+        ).data
+        return res
+
+
+class ConsultasResource:
+    """Consulta sincrona tributaria y societaria por RUC o cedula."""
+
+    def __init__(self, transport: SyncHttpTransport) -> None:
+        self._transport = transport
+
+    def identificacion(
+        self, numero: str, *, timeout: Optional[float] = None
+    ) -> ConsultaIdentificacionResponse:
+        numero_seguro = quote(str(numero).strip(), safe="")
+        res: ConsultaIdentificacionResponse = self._transport.request(
+            method="GET",
+            path=f"/consultas/identificacion/{numero_seguro}",
+            timeout=timeout,
+        ).data
+        return res
+
+
+class AsyncConsultasResource:
+    """Consulta asincrona tributaria y societaria por RUC o cedula."""
+
+    def __init__(self, transport: AsyncHttpTransport) -> None:
+        self._transport = transport
+
+    async def identificacion(
+        self, numero: str, *, timeout: Optional[float] = None
+    ) -> ConsultaIdentificacionResponse:
+        numero_seguro = quote(str(numero).strip(), safe="")
+        res: ConsultaIdentificacionResponse = (
+            await self._transport.request(
+                method="GET",
+                path=f"/consultas/identificacion/{numero_seguro}",
+                timeout=timeout,
+            )
         ).data
         return res

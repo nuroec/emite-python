@@ -234,6 +234,18 @@ def test_idempotency_key_manual_y_descarga_xml_ride_y_crud() -> None:
             return httpx.Response(200, json={"plan": "Ilimitado", "documentos_mes": 120})
         if path == "/api/v1/b2b/suscripcion/estado":
             return httpx.Response(200, json={"plan": "Ilimitado", "estado": "ACTIVA"})
+        if path == "/api/v1/b2b/consultas/identificacion/1793212860001":
+            return httpx.Response(
+                200,
+                json={
+                    "identificacion": "1793212860001",
+                    "tipo_identificacion": "04",
+                    "razon_social": "NURO S.A.S.",
+                    "estado_sri": "ACTIVO",
+                    "cobertura_parcial": False,
+                    "fuentes_consultadas": ["SRI", "SUPERCIAS"],
+                },
+            )
         if path == "/api/v1/b2b/comprobantes/101" and request.method == "DELETE":
             return httpx.Response(200, json={"eliminado": True, "mensaje": "Anulado"})
         return httpx.Response(404, json={"detail": "No encontrado"})
@@ -288,6 +300,10 @@ def test_idempotency_key_manual_y_descarga_xml_ride_y_crud() -> None:
         assert cliente.cuenta.obtener_estado_suscripcion()["estado"] == "ACTIVA"
         assert cliente.comprobantes.anular(101)["eliminado"] is True
 
+        consulta = cliente.consultas.identificacion("1793212860001")
+        assert consulta["identificacion"] == "1793212860001"
+        assert consulta["cobertura_parcial"] is False
+
 
 @pytest.mark.asyncio
 async def test_async_client_emite_y_descarga() -> None:
@@ -302,6 +318,18 @@ async def test_async_client_emite_y_descarga() -> None:
             )
         if request.url.path == "/api/v1/b2b/comprobantes/202/ride":
             return httpx.Response(200, content=b"%PDF-ASYNC-58MM")
+        if request.url.path == "/api/v1/b2b/consultas/identificacion/1710034065":
+            return httpx.Response(
+                200,
+                json={
+                    "identificacion": "1710034065",
+                    "tipo_identificacion": "05",
+                    "razon_social": "JUAN PEREZ",
+                    "estado_sri": "ACTIVO",
+                    "cobertura_parcial": True,
+                    "fuentes_consultadas": ["SRI"],
+                },
+            )
         return httpx.Response(404, json={"detail": "Not found"})
 
     transport = httpx.MockTransport(handler)
@@ -313,6 +341,8 @@ async def test_async_client_emite_y_descarga() -> None:
             }
         )
         pdf = await cli.comprobantes.descargar_ride(comp["id"], formato="58mm")
+        consulta_async = await cli.consultas.identificacion("1710034065")
         assert comp["id"] == 202
         assert pdf == b"%PDF-ASYNC-58MM"
+        assert consulta_async["cobertura_parcial"] is True
         assert cli.last_request_id == "req-async-1"

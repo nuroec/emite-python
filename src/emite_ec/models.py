@@ -492,6 +492,25 @@ class ConsultaValidezResponse(TypedDict, total=False):
     duracion_ms: Optional[float]
 
 
+class ConsultaIdentificacionResponse(TypedDict, total=False):
+    identificacion: str
+    tipo_identificacion: str
+    razon_social: str
+    nombre_comercial: Optional[str]
+    estado_sri: str
+    obligado_contabilidad: Optional[str]
+    regimen: Optional[str]
+    contribuyente_especial: Optional[str]
+    agente_retencion: Optional[str]
+    direccion: Optional[str]
+    ciudad: Optional[str]
+    establecimientos_activos: int
+    cobertura_parcial: bool
+    fuentes_consultadas: list[str]
+    cache_hit: bool
+    consultado_en: str
+
+
 class ReenviarCorreoRequest(TypedDict, total=False):
     email: Optional[str]
 

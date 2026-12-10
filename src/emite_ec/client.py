@@ -27,12 +27,14 @@ from .resources import (
     AsyncCatalogosResource,
     AsyncClientesResource,
     AsyncComprobantesResource,
+    AsyncConsultasResource,
     AsyncCuentaResource,
     AsyncProductosResource,
     AsyncRecursoEmision,
     CatalogosResource,
     ClientesResource,
     ComprobantesResource,
+    ConsultasResource,
     CuentaResource,
     ProductosResource,
     RecursoEmision,
@@ -88,6 +90,7 @@ class EmiteClient:
         self.clientes = ClientesResource(self._transport)
         self.productos = ProductosResource(self._transport)
         self.catalogos = CatalogosResource(self._transport)
+        self.consultas = ConsultasResource(self._transport)
         self.cuenta = CuentaResource(self._transport)
 
     @property
@@ -160,6 +163,7 @@ class AsyncEmiteClient:
         self.clientes = AsyncClientesResource(self._transport)
         self.productos = AsyncProductosResource(self._transport)
         self.catalogos = AsyncCatalogosResource(self._transport)
+        self.consultas = AsyncConsultasResource(self._transport)
         self.cuenta = AsyncCuentaResource(self._transport)
 
     @property
