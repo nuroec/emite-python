@@ -1,0 +1,98 @@
+[build-system]
+requires = ["hatchling>=1.21.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "emite-ec"
+dynamic = ["version"]
+description = "SDK oficial en Python (sync y async) para la API B2B de Facturacion Electronica SRI Ecuador de EMITE.EC (NURO S.A.S.)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [
+  { name = "NURO S.A.S.", email = "soporte@emite.ec" },
+]
+keywords = [
+  "emite",
+  "emite-ec",
+  "sri",
+  "ecuador",
+  "facturacion-electronica",
+  "comprobantes-electronicos",
+  "ride",
+  "xades",
+  "factura-electronica",
+  "python",
+  "sdk",
+  "api",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Accounting",
+  "Typing :: Typed",
+]
+dependencies = [
+  "httpx>=0.25.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+  "respx>=0.21",
+  "mypy>=1.8",
+  "ruff>=0.4",
+]
+
+[project.urls]
+Homepage = "https://developers.emite.ec/"
+Documentation = "https://developers.emite.ec/"
+Repository = "https://github.com/nuroec/emite"
+Issues = "https://github.com/nuroec/emite/issues"
+OpenAPI = "https://developers.emite.ec/openapi.json"
+
+[tool.hatch.version]
+path = "src/emite_ec/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/emite_ec"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/scripts",
+  "/openapi",
+  "/README.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]
+exclude = [
+  "/PUBLICACION_Y_SINCRONIZACION.md",
+]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_ignores = true
+
+[tool.ruff]
+target-version = "py39"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

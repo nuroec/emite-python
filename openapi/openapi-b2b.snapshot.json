@@ -1,0 +1,5301 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EMITE B2B API - Facturación Electrónica SRI Ecuador",
+    "version": "1.1.0",
+    "description": "API REST B2B oficial de EMITE (NURO S.A.S., RUC 1793212860001, Est. 002 EMITE.EC) para emisión, firma digital XAdES-BES y autorización en tiempo real de los 6 comprobantes electrónicos del SRI Ecuador (01 Factura, 03 Liquidación de Compra, 04 Nota de Crédito, 05 Nota de Débito, 06 Guía de Remisión, 07 Retención). Cumple Ficha Técnica SRI v2.34 (incluyendo rucProveedorSFE automático por Resolución NAC-DGERCGC26-00000027) y transmisión inmediata según Resolución NAC-DGERCGC25-00000017. Soporta emisión JSON stateless directa sin pre-registro de clientes/productos, idempotencia vía Idempotency-Key y referencia_externa, espera síncrona opt-in (tiempo_espera_sri 1..15s) y webhooks firmados con HMAC-SHA256.",
+    "contact": {
+      "name": "Soporte Técnico EMITE / NURO S.A.S.",
+      "url": "https://developers.emite.ec",
+      "email": "soporte@emite.ec"
+    }
+  },
+  "paths": {
+    "/api/v1/b2b/suscripcion/estado": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Obtener Cuenta B2B",
+        "description": "Introspección de empresa, suscripción, límites, certificado .p12 y próximos secuenciales.",
+        "operationId": "obtener_cuenta_b2b_api_v1_b2b_suscripcion_estado_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Obtener Cuenta B2B Api V1 B2B Suscripcion Estado Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/cuenta": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Obtener Cuenta B2B",
+        "description": "Introspección de empresa, suscripción, límites, certificado .p12 y próximos secuenciales.",
+        "operationId": "obtener_cuenta_b2b_api_v1_b2b_cuenta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Obtener Cuenta B2B Api V1 B2B Cuenta Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/catalogos": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Obtener Catalogos B2B",
+        "description": "Obtiene los catálogos de códigos requeridos por el SRI para la emisión de comprobantes.\nÚtil para poblar selects o mapear datos antes de enviar a la API de facturación.",
+        "operationId": "obtener_catalogos_b2b_api_v1_b2b_catalogos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Obtener Catalogos B2B Api V1 B2B Catalogos Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/catalogos/retenciones": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Obtener Catalogos Retenciones B2B",
+        "description": "Obtiene la tabla actualizada del SRI de códigos de retención en la fuente (Renta e IVA)\ny sustentos tributarios para la emisión de Comprobantes de Retención (codDoc 07).",
+        "operationId": "obtener_catalogos_retenciones_b2b_api_v1_b2b_catalogos_retenciones_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Obtener Catalogos Retenciones B2B Api V1 B2B Catalogos Retenciones Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/clientes": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Crear Cliente B2B",
+        "description": "Endpoint B2B para crear un cliente independientemente de la factura.\nRequiere header X-API-Key.",
+        "operationId": "crear_cliente_b2b_api_v1_b2b_clientes_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClienteCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClienteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Listar Clientes B2B",
+        "operationId": "listar_clientes_b2b_api_v1_b2b_clientes_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClienteResponse"
+                  },
+                  "title": "Response Listar Clientes B2B Api V1 B2B Clientes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/productos": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Crear Producto B2B",
+        "description": "Endpoint B2B para crear un producto en el catálogo de la empresa.\nRequiere header X-API-Key.",
+        "operationId": "crear_producto_b2b_api_v1_b2b_productos_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductoCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Listar Productos B2B",
+        "operationId": "listar_productos_b2b_api_v1_b2b_productos_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductoResponse"
+                  },
+                  "title": "Response Listar Productos B2B Api V1 B2B Productos Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/factura": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Emitir Factura B2B",
+        "operationId": "emitir_factura_b2b_api_v1_b2b_comprobantes_factura_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FacturaB2BCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComprobanteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/nota-credito": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Emitir Nota Credito B2B",
+        "operationId": "emitir_nota_credito_b2b_api_v1_b2b_comprobantes_nota_credito_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotaCreditoB2BCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComprobanteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/nota-debito": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Emitir Nota Debito B2B",
+        "operationId": "emitir_nota_debito_b2b_api_v1_b2b_comprobantes_nota_debito_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotaDebitoB2BCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComprobanteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/liquidacion-compra": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Emitir Liquidacion Compra B2B",
+        "operationId": "emitir_liquidacion_compra_b2b_api_v1_b2b_comprobantes_liquidacion_compra_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiquidacionCompraB2BCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComprobanteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/guia-remision": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Emitir Guia Remision B2B",
+        "operationId": "emitir_guia_remision_b2b_api_v1_b2b_comprobantes_guia_remision_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuiaRemisionB2BCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComprobanteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/retencion": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Emitir Retencion B2B",
+        "operationId": "emitir_retencion_b2b_api_v1_b2b_comprobantes_retencion_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetencionB2BCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComprobanteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/consultar/{clave_acceso}": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Consultar Validez Comprobante B2B",
+        "description": "Endpoint B2B para verificar si un comprobante electrónico o retención recibida es válida.\nValida la clave de acceso de 49 dígitos ante el sistema local y ante los servidores oficiales del SRI.",
+        "operationId": "consultar_validez_comprobante_b2b_api_v1_b2b_comprobantes_consultar__clave_acceso__get",
+        "parameters": [
+          {
+            "name": "clave_acceso",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Clave Acceso"
+            }
+          },
+          {
+            "name": "consultar_sri_en_vivo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Si es True, consulta en tiempo real al Web Service del SRI",
+              "default": true,
+              "title": "Consultar Sri En Vivo"
+            },
+            "description": "Si es True, consulta en tiempo real al Web Service del SRI"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultaValidezB2BResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/clientes/{id}": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Obtener Cliente B2B",
+        "operationId": "obtener_cliente_b2b_api_v1_b2b_clientes__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClienteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Actualizar Cliente B2B",
+        "operationId": "actualizar_cliente_b2b_api_v1_b2b_clientes__id__put",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClienteUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClienteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Eliminar Cliente B2B",
+        "operationId": "eliminar_cliente_b2b_api_v1_b2b_clientes__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Eliminar Cliente B2B Api V1 B2B Clientes  Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/productos/{id}": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Obtener Producto B2B",
+        "operationId": "obtener_producto_b2b_api_v1_b2b_productos__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Actualizar Producto B2B",
+        "operationId": "actualizar_producto_b2b_api_v1_b2b_productos__id__put",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductoUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Eliminar Producto B2B",
+        "operationId": "eliminar_producto_b2b_api_v1_b2b_productos__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Eliminar Producto B2B Api V1 B2B Productos  Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Listar Comprobantes B2B",
+        "operationId": "listar_comprobantes_b2b_api_v1_b2b_comprobantes_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComprobanteResponse"
+                  },
+                  "title": "Response Listar Comprobantes B2B Api V1 B2B Comprobantes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/{id}": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Obtener Comprobante B2B",
+        "operationId": "obtener_comprobante_b2b_api_v1_b2b_comprobantes__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComprobanteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Anular Comprobante B2B",
+        "operationId": "anular_comprobante_b2b_api_v1_b2b_comprobantes__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Anular Comprobante B2B Api V1 B2B Comprobantes  Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/{id}/xml": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Descargar Xml B2B",
+        "operationId": "descargar_xml_b2b_api_v1_b2b_comprobantes__id__xml_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/{id}/pdf": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Descargar Ride B2B",
+        "operationId": "descargar_ride_b2b_api_v1_b2b_comprobantes__id__pdf_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "a4",
+                "80mm",
+                "58mm"
+              ],
+              "type": "string",
+              "description": "Formato de impresión: 'a4' (estándar) o ticket térmico '80mm' / '58mm'.",
+              "default": "a4",
+              "title": "Formato"
+            },
+            "description": "Formato de impresión: 'a4' (estándar) o ticket térmico '80mm' / '58mm'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/{id}/ride": {
+      "get": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Descargar Ride B2B",
+        "operationId": "descargar_ride_b2b_api_v1_b2b_comprobantes__id__ride_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "a4",
+                "80mm",
+                "58mm"
+              ],
+              "type": "string",
+              "description": "Formato de impresión: 'a4' (estándar) o ticket térmico '80mm' / '58mm'.",
+              "default": "a4",
+              "title": "Formato"
+            },
+            "description": "Formato de impresión: 'a4' (estándar) o ticket térmico '80mm' / '58mm'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/b2b/comprobantes/{id}/reenviar-correo": {
+      "post": {
+        "tags": [
+          "b2b"
+        ],
+        "summary": "Reenviar Correo B2B",
+        "description": "Reenvía el XML autorizado y RIDE PDF al correo del cliente o a uno alterno.",
+        "operationId": "reenviar_correo_b2b_api_v1_b2b_comprobantes__id__reenviar_correo_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReenviarCorreoB2BRequest",
+                "default": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Reenviar Correo B2B Api V1 B2B Comprobantes  Id  Reenviar Correo Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BienGuiaB2BCreate": {
+        "properties": {
+          "codigo_interno": {
+            "type": "string",
+            "title": "Codigo Interno",
+            "description": "Código SKU o código interno del producto."
+          },
+          "codigo_adicional": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Adicional",
+            "description": "Código adicional o serie."
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion",
+            "description": "Descripción detallada de la mercadería transportada."
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Cantidad",
+            "description": "Cantidad trasladada."
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo_interno",
+          "descripcion",
+          "cantidad"
+        ],
+        "title": "BienGuiaB2BCreate"
+      },
+      "ClienteB2BCreate": {
+        "properties": {
+          "tipo_identificacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Identificacion",
+            "description": "Tipo de identificación según SRI ('04' RUC, '05' Cédula, '07' Consumidor Final). Si se omite y la identificación son nueves, se autoasigna '07'."
+          },
+          "identificacion": {
+            "type": "string",
+            "title": "Identificacion",
+            "description": "Número de identificación del cliente (cédula, RUC o '9999999999999' / '999999999999' para Consumidor Final)."
+          },
+          "razon_social": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razon Social",
+            "description": "Nombre comercial o Razón Social. Para consumidor final se autoasigna 'CONSUMIDOR FINAL'."
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion",
+            "description": "Dirección del cliente. Por defecto 'Quito' si se omite.",
+            "default": "Quito"
+          },
+          "direccion_es_defecto": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion Es Defecto",
+            "default": false
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono",
+            "description": "Número de teléfono de contacto."
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Correo electrónico para enviar el comprobante (RIDE/XML)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "identificacion"
+        ],
+        "title": "ClienteB2BCreate"
+      },
+      "ClienteCreate": {
+        "properties": {
+          "tipo_identificacion": {
+            "type": "string",
+            "title": "Tipo Identificacion"
+          },
+          "identificacion": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Identificacion"
+          },
+          "razon_social": {
+            "type": "string",
+            "title": "Razon Social"
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo_identificacion",
+          "identificacion",
+          "razon_social"
+        ],
+        "title": "ClienteCreate"
+      },
+      "ClienteResponse": {
+        "properties": {
+          "tipo_identificacion": {
+            "type": "string",
+            "title": "Tipo Identificacion"
+          },
+          "identificacion": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Identificacion"
+          },
+          "razon_social": {
+            "type": "string",
+            "title": "Razon Social"
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo",
+            "default": true
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "tenant_id": {
+            "type": "integer",
+            "title": "Tenant Id"
+          },
+          "email_estado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Estado",
+            "default": "VALIDO"
+          },
+          "email_ultimo_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Ultimo Error"
+          },
+          "email_ultimo_error_fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Ultimo Error Fecha"
+          },
+          "tiempo_procesamiento_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Procesamiento Ms"
+          },
+          "duracion_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo_identificacion",
+          "identificacion",
+          "razon_social",
+          "id",
+          "tenant_id"
+        ],
+        "title": "ClienteResponse"
+      },
+      "ClienteUpdate": {
+        "properties": {
+          "tipo_identificacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Identificacion"
+          },
+          "identificacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identificacion"
+          },
+          "razon_social": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razon Social"
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activo"
+          }
+        },
+        "type": "object",
+        "title": "ClienteUpdate"
+      },
+      "ComprobanteResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "tenant_id": {
+            "type": "integer",
+            "title": "Tenant Id"
+          },
+          "cliente_id": {
+            "type": "integer",
+            "title": "Cliente Id"
+          },
+          "tipo_comprobante": {
+            "type": "string",
+            "title": "Tipo Comprobante"
+          },
+          "fecha_emision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Emision"
+          },
+          "punto_emision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punto Emision"
+          },
+          "establecimiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establecimiento"
+          },
+          "clave_acceso": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clave Acceso"
+          },
+          "secuencial": {
+            "type": "string",
+            "title": "Secuencial"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "ambiente": {
+            "type": "integer",
+            "title": "Ambiente"
+          },
+          "subtotal_sin_impuestos": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)",
+            "title": "Subtotal Sin Impuestos"
+          },
+          "subtotal_0": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)",
+            "title": "Subtotal 0"
+          },
+          "iva": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)",
+            "title": "Iva"
+          },
+          "propina": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Propina",
+            "default": "0.00"
+          },
+          "importe_total": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)",
+            "title": "Importe Total"
+          },
+          "referencia_externa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Externa"
+          },
+          "impuestos_resumen": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Impuestos Resumen"
+          },
+          "numero_autorizacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Autorizacion"
+          },
+          "fecha_autorizacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Autorizacion"
+          },
+          "mensaje_sri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensaje Sri"
+          },
+          "forma_pago": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forma Pago"
+          },
+          "pagos": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagos"
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones"
+          },
+          "email_enviado": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Enviado",
+            "default": false
+          },
+          "email_estado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Estado",
+            "default": "PENDIENTE"
+          },
+          "email_error_detalle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Error Detalle"
+          },
+          "email_destinatario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Destinatario"
+          },
+          "detalles": {
+            "items": {
+              "$ref": "#/components/schemas/DetalleResponse"
+            },
+            "type": "array",
+            "title": "Detalles"
+          },
+          "cliente": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClienteResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "tiempo_procesamiento_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Procesamiento Ms"
+          },
+          "duracion_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Ms"
+          },
+          "url_ride": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Ride"
+          },
+          "url_pdf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Pdf"
+          },
+          "url_xml": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Xml"
+          },
+          "tiene_xml_autorizado": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiene Xml Autorizado",
+            "default": false
+          },
+          "doc_modificado_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Modificado Id"
+          },
+          "motivo_modificacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Modificacion"
+          },
+          "doc_modificado_numero": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Modificado Numero"
+          },
+          "doc_modificado_tipo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Modificado Tipo"
+          },
+          "doc_modificado_clave": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Modificado Clave"
+          },
+          "doc_modificado_total": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Modificado Total"
+          },
+          "doc_modificado_fecha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Modificado Fecha"
+          },
+          "notas_credito_relacionadas": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas Credito Relacionadas"
+          },
+          "esta_anulada_por_nc": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esta Anulada Por Nc",
+            "default": false
+          },
+          "saldo_pendiente": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saldo Pendiente"
+          },
+          "total_anulado_nc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Anulado Nc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tenant_id",
+          "cliente_id",
+          "tipo_comprobante",
+          "secuencial",
+          "estado",
+          "ambiente",
+          "subtotal_sin_impuestos",
+          "subtotal_0",
+          "iva",
+          "importe_total",
+          "impuestos_resumen",
+          "detalles",
+          "created_at"
+        ],
+        "title": "ComprobanteResponse",
+        "description": "Respuesta de un comprobante. tipo_comprobante es obligatorio porque\nsiempre debe venir de la BD; el default '01' de ComprobanteBase es solo\npara la creacion (donde si no se especifica se asume factura)."
+      },
+      "ConsultaValidezB2BResponse": {
+        "properties": {
+          "clave_acceso": {
+            "type": "string",
+            "title": "Clave Acceso"
+          },
+          "es_valido": {
+            "type": "boolean",
+            "title": "Es Valido"
+          },
+          "estado_sri": {
+            "type": "string",
+            "title": "Estado Sri"
+          },
+          "estado_comprobante": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado Comprobante"
+          },
+          "numero_autorizacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Autorizacion"
+          },
+          "fecha_autorizacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Autorizacion"
+          },
+          "ambiente": {
+            "type": "integer",
+            "title": "Ambiente"
+          },
+          "tipo_comprobante": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Comprobante"
+          },
+          "tipo_comprobante_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Comprobante Nombre"
+          },
+          "emisor_ruc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emisor Ruc"
+          },
+          "emisor_razon_social": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emisor Razon Social"
+          },
+          "registrado_en_sistema": {
+            "type": "boolean",
+            "title": "Registrado En Sistema",
+            "default": false
+          },
+          "comprobante_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comprobante Id"
+          },
+          "mensajes_sri": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Mensajes Sri"
+          },
+          "tiempo_procesamiento_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Procesamiento Ms"
+          },
+          "duracion_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clave_acceso",
+          "es_valido",
+          "estado_sri",
+          "ambiente"
+        ],
+        "title": "ConsultaValidezB2BResponse"
+      },
+      "DestinatarioGuiaB2BCreate": {
+        "properties": {
+          "identificacion": {
+            "type": "string",
+            "title": "Identificacion",
+            "description": "Identificación del destinatario (RUC o cédula)."
+          },
+          "razon_social": {
+            "type": "string",
+            "title": "Razon Social",
+            "description": "Razón social o nombres del destinatario."
+          },
+          "direccion": {
+            "type": "string",
+            "title": "Direccion",
+            "description": "Dirección exacta de entrega / destino."
+          },
+          "motivo_traslado": {
+            "type": "string",
+            "title": "Motivo Traslado",
+            "description": "Motivo del traslado (ej: 'VENTA', 'CONSIGNACIÓN', 'TRASLADO ENTRE BODEGAS')."
+          },
+          "doc_aduanero_unico": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Aduanero Unico",
+            "description": "Documento aduanero si es importación/exportación."
+          },
+          "cod_establecimiento_destino": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cod Establecimiento Destino",
+            "description": "Código del establecimiento destino si aplica."
+          },
+          "ruta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ruta",
+            "description": "Ruta o trayecto (ej: 'Quito - Guayaquil')."
+          },
+          "cod_doc_sustento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cod Doc Sustento",
+            "description": "Tipo de documento sustento ('01' Factura).",
+            "default": "01"
+          },
+          "num_doc_sustento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Num Doc Sustento",
+            "description": "Número del documento sustento (ej: '001-001-000000123')."
+          },
+          "num_autorizacion_doc_sustento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Num Autorizacion Doc Sustento",
+            "description": "Autorización del comprobante sustento."
+          },
+          "fecha_emision_doc_sustento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Emision Doc Sustento",
+            "description": "Fecha de emisión del sustento (YYYY-MM-DD)."
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Correo electrónico para enviar RIDE y XML."
+          },
+          "bienes": {
+            "items": {
+              "$ref": "#/components/schemas/BienGuiaB2BCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Bienes",
+            "description": "Lista de bienes trasladados a este destinatario."
+          }
+        },
+        "type": "object",
+        "required": [
+          "identificacion",
+          "razon_social",
+          "direccion",
+          "motivo_traslado",
+          "bienes"
+        ],
+        "title": "DestinatarioGuiaB2BCreate"
+      },
+      "DetalleB2BCreate": {
+        "properties": {
+          "codigo_principal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Principal",
+            "description": "Código SKU o principal del producto/servicio (hasta 100 caracteres)."
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion",
+            "description": "Descripción del producto o servicio."
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              }
+            ],
+            "title": "Cantidad",
+            "description": "Cantidad a facturar (hasta 6 decimales según XSD SRI).",
+            "default": "1.0"
+          },
+          "precio": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio",
+            "description": "Precio unitario genérico. Si incluye_iva es True o se envía PVP, se trata como precio con IVA."
+          },
+          "precio_unitario": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Unitario",
+            "description": "Precio unitario sin impuestos (hasta 6 decimales según XSD SRI)."
+          },
+          "precio_con_iva": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Con Iva",
+            "description": "Precio unitario con IVA incluido (PVP). El sistema desglosa automáticamente base e IVA exacto sin descuadre."
+          },
+          "pvp": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pvp",
+            "description": "Alias directo de precio_con_iva."
+          },
+          "precio_final": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Final",
+            "description": "Alias de precio_con_iva."
+          },
+          "incluye_iva": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incluye Iva",
+            "description": "Indica si el precio enviado ya incluye IVA."
+          },
+          "precio_incluye_iva": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Incluye Iva",
+            "description": "Alias de incluye_iva."
+          },
+          "con_iva": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Con Iva",
+            "description": "Alias de incluye_iva."
+          },
+          "iva_incluido": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iva Incluido",
+            "description": "Alias de incluye_iva."
+          },
+          "subtotal": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtotal",
+            "description": "Subtotal explícito de la línea sin impuestos fijado por su ERP."
+          },
+          "impuesto_valor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impuesto Valor",
+            "description": "Valor del IVA explícito fijado por su ERP."
+          },
+          "descuento": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Descuento",
+            "description": "Descuento en dólares aplicado a la línea.",
+            "default": "0.00"
+          },
+          "impuesto_porcentaje": {
+            "type": "string",
+            "title": "Impuesto Porcentaje",
+            "description": "Porcentaje de IVA ('15', '5', '12', '0', 'NO_OBJETO', 'EXENTO'). Por defecto '15'.",
+            "default": "15"
+          }
+        },
+        "type": "object",
+        "required": [
+          "descripcion"
+        ],
+        "title": "DetalleB2BCreate"
+      },
+      "DetalleNotaCreditoB2BCreate": {
+        "properties": {
+          "codigo_principal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Principal",
+            "description": "Código del producto/servicio original."
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion",
+            "description": "Descripción del producto o motivo parcial."
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              }
+            ],
+            "title": "Cantidad",
+            "description": "Cantidad a devolver o acreditar."
+          },
+          "precio_unitario": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Unitario",
+            "description": "Precio unitario sin IVA."
+          },
+          "descuento": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Descuento",
+            "description": "Descuento aplicado.",
+            "default": "0.00"
+          },
+          "impuesto_porcentaje": {
+            "type": "string",
+            "title": "Impuesto Porcentaje",
+            "description": "Porcentaje de IVA ('15', '5', '12', '0').",
+            "default": "15"
+          },
+          "producto_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Producto Id",
+            "description": "ID interno del producto en EMITE si aplica."
+          }
+        },
+        "type": "object",
+        "required": [
+          "cantidad"
+        ],
+        "title": "DetalleNotaCreditoB2BCreate"
+      },
+      "DetalleResponse": {
+        "properties": {
+          "producto_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Producto Id"
+          },
+          "codigo_principal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Principal"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
+          "cantidad": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)",
+            "title": "Cantidad"
+          },
+          "precio_unitario": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)",
+            "title": "Precio Unitario",
+            "default": "0.00"
+          },
+          "precio_con_iva": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,19}0*$)\\d{0,12}\\.\\d{0,6}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Con Iva"
+          },
+          "subtotal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtotal"
+          },
+          "impuesto_valor": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)",
+            "title": "Impuesto Valor"
+          },
+          "descuento": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)",
+            "title": "Descuento",
+            "default": "0"
+          },
+          "impuesto_codigo": {
+            "type": "string",
+            "title": "Impuesto Codigo",
+            "default": "2"
+          },
+          "impuesto_porcentaje": {
+            "type": "string",
+            "title": "Impuesto Porcentaje",
+            "default": "12"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "precio_total_sin_impuesto": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)",
+            "title": "Precio Total Sin Impuesto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "descripcion",
+          "cantidad",
+          "impuesto_valor",
+          "id",
+          "precio_total_sin_impuesto"
+        ],
+        "title": "DetalleResponse"
+      },
+      "DocSustentoRetencionB2BCreate": {
+        "properties": {
+          "cod_sustento": {
+            "type": "string",
+            "title": "Cod Sustento",
+            "description": "Código del sustento tributario SRI ATS (ej: '01' Crédito tributario para IVA, '02' Costo/Gasto).",
+            "default": "01"
+          },
+          "cod_doc_sustento": {
+            "type": "string",
+            "title": "Cod Doc Sustento",
+            "description": "Tipo de comprobante retenido ('01' Factura, '03' Liquidación, '04' Nota de Crédito, '05' Nota de Débito).",
+            "default": "01"
+          },
+          "num_doc_sustento": {
+            "type": "string",
+            "title": "Num Doc Sustento",
+            "description": "Número del documento retenido (ej: '001-001-000000123' o '001001000000123')."
+          },
+          "num_autorizacion_doc_sustento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Num Autorizacion Doc Sustento",
+            "description": "Clave de acceso o número de autorización del documento retenido."
+          },
+          "fecha_emision": {
+            "type": "string",
+            "title": "Fecha Emision",
+            "description": "Fecha de emisión del documento retenido (YYYY-MM-DD o DD/MM/YYYY)."
+          },
+          "fecha_registro_contable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Registro Contable",
+            "description": "Fecha contable (YYYY-MM-DD)."
+          },
+          "pago_local_exterior": {
+            "type": "string",
+            "title": "Pago Local Exterior",
+            "description": "'01' Régimen general / pago local, '02' Pago al exterior.",
+            "default": "01"
+          },
+          "total_sin_impuestos": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Sin Impuestos",
+            "description": "Subtotal sin impuestos del comprobante retenido."
+          },
+          "importe_total": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Importe Total",
+            "description": "Importe total del comprobante retenido."
+          },
+          "impuestos": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impuestos",
+            "description": "Desglose de impuestos del documento sustento."
+          },
+          "retenciones": {
+            "items": {
+              "$ref": "#/components/schemas/ImpuestoRetencionB2BCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Retenciones",
+            "description": "Lista de retenciones (Renta e IVA) aplicadas a esta factura."
+          },
+          "pagos": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagos",
+            "description": "Formas de pago del documento sustento."
+          }
+        },
+        "type": "object",
+        "required": [
+          "num_doc_sustento",
+          "fecha_emision",
+          "retenciones"
+        ],
+        "title": "DocSustentoRetencionB2BCreate"
+      },
+      "FacturaB2BCreate": {
+        "properties": {
+          "cliente": {
+            "$ref": "#/components/schemas/ClienteB2BCreate",
+            "description": "Objeto con los datos del cliente. Si no existe, se creará automáticamente en la empresa."
+          },
+          "detalles": {
+            "items": {
+              "$ref": "#/components/schemas/DetalleB2BCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Detalles",
+            "description": "Lista de productos/servicios a facturar."
+          },
+          "forma_pago": {
+            "type": "string",
+            "title": "Forma Pago",
+            "description": "Código SRI de la forma de pago (ej: '01' para Efectivo, '19' para Tarjeta de Crédito). Se usa como principal si no se envía la lista 'pagos'.",
+            "default": "01"
+          },
+          "pagos": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PagoB2BCreate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagos",
+            "description": "Lista opcional de formas de pago para pago mixto o desglose detallado. La suma debe coincidir con el importe total de la factura."
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones",
+            "description": "Observaciones adicionales que se imprimirán en el RIDE."
+          },
+          "establecimiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establecimiento",
+            "description": "Código de establecimiento (ej: '001'). Si no se envía se usa el principal."
+          },
+          "punto_emision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punto Emision",
+            "description": "Código del punto de emisión (ej: '001'). Si no se envía se usa el principal."
+          },
+          "secuencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secuencial",
+            "description": "Secuencial personalizado de 9 dígitos (ej: '000000001' o 1). Si se deja vacío o se omite, el sistema genera automáticamente el consecutivo sin saltos."
+          },
+          "ambiente": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambiente",
+            "description": "1=Pruebas (SRI Certificación), 2=Producción (SRI Oficial). Si se omite, usa la configuración de la empresa."
+          },
+          "campos_adicionales": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campos Adicionales",
+            "description": "Campos adicionales opcionales para el RIDE y XML (máximo 15 según XSD SRI)."
+          },
+          "info_adicional": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Info Adicional",
+            "description": "Alias de campos_adicionales (nomenclatura SRI)."
+          },
+          "propina": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Propina",
+            "description": "Propina legal (10% en restaurantes) incluida en el importeTotal según XSD SRI.",
+            "default": "0.00"
+          },
+          "referencia_externa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Externa",
+            "description": "ID único de orden/ticket en tu sistema POS/ERP para prevenir duplicados."
+          },
+          "tiempo_espera_sri": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 15.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Espera Sri",
+            "description": "Opcional (1..15s). Segundos de espera no bloqueante para intentar autorización inmediata."
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente",
+          "detalles"
+        ],
+        "title": "FacturaB2BCreate",
+        "example": {
+          "ambiente": 1,
+          "cliente": {
+            "direccion": "Quito",
+            "email": "consumidorfinal@emite.ec",
+            "identificacion": "9999999999999",
+            "razon_social": "CONSUMIDOR FINAL",
+            "tipo_identificacion": "07"
+          },
+          "detalles": [
+            {
+              "cantidad": 1.0,
+              "codigo_principal": "PVP-001",
+              "descripcion": "Producto con PVP Incluido IVA (USD 10.00 final)",
+              "impuesto_porcentaje": "15",
+              "precio_con_iva": 10.0
+            },
+            {
+              "cantidad": 1.0,
+              "codigo_principal": "NET-002",
+              "descripcion": "Servicio con precio unitario sin IVA",
+              "impuesto_porcentaje": "15",
+              "precio_unitario": 8.7
+            }
+          ],
+          "establecimiento": "001",
+          "forma_pago": "01",
+          "observaciones": "Facturación electrónica de prueba",
+          "pagos": [
+            {
+              "forma_pago": "01",
+              "total": 10.0
+            },
+            {
+              "forma_pago": "20",
+              "total": 10.0
+            }
+          ],
+          "punto_emision": "001",
+          "secuencial": "000000001"
+        }
+      },
+      "GuiaRemisionB2BCreate": {
+        "properties": {
+          "direccion_partida": {
+            "type": "string",
+            "title": "Direccion Partida",
+            "description": "Dirección de origen o punto de partida del traslado."
+          },
+          "transportista": {
+            "$ref": "#/components/schemas/TransportistaB2BCreate",
+            "description": "Información del conductor o empresa de transporte."
+          },
+          "fecha_inicio_transporte": {
+            "type": "string",
+            "title": "Fecha Inicio Transporte",
+            "description": "Fecha inicio de transporte (YYYY-MM-DD)."
+          },
+          "fecha_fin_transporte": {
+            "type": "string",
+            "title": "Fecha Fin Transporte",
+            "description": "Fecha fin estimada de transporte (YYYY-MM-DD)."
+          },
+          "rise": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rise",
+            "description": "RISE del transportista si aplica."
+          },
+          "destinatarios": {
+            "items": {
+              "$ref": "#/components/schemas/DestinatarioGuiaB2BCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Destinatarios",
+            "description": "Lista de destinatarios."
+          },
+          "establecimiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establecimiento",
+            "description": "Código de establecimiento."
+          },
+          "punto_emision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punto Emision",
+            "description": "Código del punto de emisión."
+          },
+          "secuencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secuencial",
+            "description": "Secuencial personalizado."
+          },
+          "ambiente": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambiente",
+            "description": "1=Pruebas, 2=Producción."
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones",
+            "description": "Observaciones para el RIDE."
+          },
+          "campos_adicionales": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campos Adicionales",
+            "description": "Campos adicionales."
+          },
+          "referencia_externa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Externa",
+            "description": "ID único de orden en tu POS/ERP."
+          },
+          "tiempo_espera_sri": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 15.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Espera Sri",
+            "description": "Opcional (1..15s). Segundos de espera no bloqueante."
+          }
+        },
+        "type": "object",
+        "required": [
+          "direccion_partida",
+          "transportista",
+          "fecha_inicio_transporte",
+          "fecha_fin_transporte",
+          "destinatarios"
+        ],
+        "title": "GuiaRemisionB2BCreate"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ImpuestoRetencionB2BCreate": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo",
+            "description": "Código del impuesto retenido: '1' Impuesto a la Renta, '2' IVA, '6' ISD."
+          },
+          "codigo_retencion": {
+            "type": "string",
+            "title": "Codigo Retencion",
+            "description": "Código oficial del SRI (ej: '312', '3440', '332' para Renta; '1'=30%, '2'=70%, '3'=100% para IVA)."
+          },
+          "base_imponible": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Base Imponible",
+            "description": "Base imponible sobre la cual se calcula la retención."
+          },
+          "porcentaje_retener": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,4}|(?=[\\d.]{1,7}0*$)\\d{0,4}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Porcentaje Retener",
+            "description": "Porcentaje de retención (ej: 2.75, 1.75, 30.00). Si se omite, EMITE lo autocompleta según la tabla del SRI."
+          },
+          "valor_retenido": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Retenido",
+            "description": "Valor retenido. Si se omite, EMITE lo calcula automáticamente (base * porcentaje / 100)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "codigo_retencion",
+          "base_imponible"
+        ],
+        "title": "ImpuestoRetencionB2BCreate"
+      },
+      "LiquidacionCompraB2BCreate": {
+        "properties": {
+          "proveedor": {
+            "$ref": "#/components/schemas/ClienteB2BCreate",
+            "description": "Datos del proveedor a quien se le emite la liquidación (personas naturales sin RUC/factura)."
+          },
+          "detalles": {
+            "items": {
+              "$ref": "#/components/schemas/DetalleB2BCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Detalles",
+            "description": "Lista de bienes o servicios adquiridos."
+          },
+          "forma_pago": {
+            "type": "string",
+            "title": "Forma Pago",
+            "description": "Código SRI de forma de pago principal (ej: '01' Efectivo, '20' Transferencia).",
+            "default": "01"
+          },
+          "pagos": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PagoB2BCreate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagos",
+            "description": "Lista opcional de formas de pago para pago mixto o desglose de pagos. La suma debe coincidir con el total."
+          },
+          "establecimiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establecimiento",
+            "description": "Código de establecimiento."
+          },
+          "punto_emision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punto Emision",
+            "description": "Código del punto de emisión."
+          },
+          "secuencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secuencial",
+            "description": "Secuencial personalizado."
+          },
+          "ambiente": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambiente",
+            "description": "1=Pruebas, 2=Producción."
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones",
+            "description": "Observaciones para el RIDE."
+          },
+          "campos_adicionales": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campos Adicionales",
+            "description": "Campos adicionales."
+          },
+          "referencia_externa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Externa",
+            "description": "ID único de orden en tu POS/ERP."
+          },
+          "tiempo_espera_sri": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 15.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Espera Sri",
+            "description": "Opcional (1..15s). Segundos de espera no bloqueante."
+          }
+        },
+        "type": "object",
+        "required": [
+          "proveedor",
+          "detalles"
+        ],
+        "title": "LiquidacionCompraB2BCreate"
+      },
+      "MotivoNotaDebitoB2BCreate": {
+        "properties": {
+          "razon": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Razon",
+            "description": "Concepto del cargo adicional (ej: 'INTERESES POR MORA', 'FLETE ADICIONAL')."
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Valor",
+            "description": "Valor del cargo antes de impuestos."
+          },
+          "tarifa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tarifa",
+            "description": "Tarifa porcentual de IVA a aplicar (ej: 15, 0, 5, 12).",
+            "default": "15.00"
+          },
+          "impuesto_porcentaje": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impuesto Porcentaje",
+            "description": "Código/porcentaje de IVA.",
+            "default": "15"
+          }
+        },
+        "type": "object",
+        "required": [
+          "razon",
+          "valor"
+        ],
+        "title": "MotivoNotaDebitoB2BCreate"
+      },
+      "NotaCreditoB2BCreate": {
+        "properties": {
+          "factura_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factura Id",
+            "description": "ID interno de la factura en EMITE que se desea modificar/anular."
+          },
+          "clave_acceso_factura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clave Acceso Factura",
+            "description": "Clave de acceso de 49 dígitos de la factura autorizada."
+          },
+          "numero_factura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Factura",
+            "description": "Número de serie y secuencial de la factura (ej: '001-001-000000123')."
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Motivo",
+            "description": "Motivo de la modificación según SRI (ej: 'DEVOLUCIÓN DE MERCADERÍA', 'ANULACIÓN TOTAL', 'DESCUENTO ESPECIAL')."
+          },
+          "detalles": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DetalleNotaCreditoB2BCreate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalles",
+            "description": "Detalles específicos a acreditar. Si se omite, se anula el 100% de la factura original."
+          },
+          "establecimiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establecimiento",
+            "description": "Código de establecimiento (ej: '001'). Si se omite, usa el de la factura."
+          },
+          "punto_emision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punto Emision",
+            "description": "Código del punto de emisión (ej: '001'). Si se omite, usa el de la factura."
+          },
+          "secuencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secuencial",
+            "description": "Secuencial personalizado de 9 dígitos. Si se omite, se autogenera."
+          },
+          "ambiente": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambiente",
+            "description": "1=Pruebas, 2=Producción. Si se omite, usa la empresa."
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones",
+            "description": "Observaciones para el RIDE."
+          },
+          "campos_adicionales": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campos Adicionales",
+            "description": "Campos adicionales para RIDE y XML."
+          },
+          "referencia_externa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Externa",
+            "description": "ID único de orden en tu POS/ERP para prevenir duplicados."
+          },
+          "tiempo_espera_sri": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 15.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Espera Sri",
+            "description": "Opcional (1..15s). Segundos de espera no bloqueante."
+          }
+        },
+        "type": "object",
+        "required": [
+          "motivo"
+        ],
+        "title": "NotaCreditoB2BCreate"
+      },
+      "NotaDebitoB2BCreate": {
+        "properties": {
+          "factura_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factura Id",
+            "description": "ID interno del comprobante en EMITE (Factura o Liquidación de Compra)."
+          },
+          "clave_acceso_factura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clave Acceso Factura",
+            "description": "Clave de acceso de 49 dígitos del comprobante original autorizado."
+          },
+          "numero_factura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Factura",
+            "description": "Número del comprobante original (ej: '001-001-000000123')."
+          },
+          "motivos": {
+            "items": {
+              "$ref": "#/components/schemas/MotivoNotaDebitoB2BCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Motivos",
+            "description": "Lista de conceptos y valores a cobrar."
+          },
+          "forma_pago": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forma Pago",
+            "description": "Código SRI de la forma de pago principal.",
+            "default": "01"
+          },
+          "pagos": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PagoB2BCreate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagos",
+            "description": "Lista opcional de formas de pago si se desea desglose de pagos."
+          },
+          "establecimiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establecimiento",
+            "description": "Código de establecimiento."
+          },
+          "punto_emision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punto Emision",
+            "description": "Código del punto de emisión."
+          },
+          "secuencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secuencial",
+            "description": "Secuencial personalizado de 9 dígitos."
+          },
+          "ambiente": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambiente",
+            "description": "1=Pruebas, 2=Producción."
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones",
+            "description": "Observaciones para el RIDE."
+          },
+          "campos_adicionales": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campos Adicionales",
+            "description": "Campos adicionales."
+          },
+          "referencia_externa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Externa",
+            "description": "ID único de orden en tu POS/ERP."
+          },
+          "tiempo_espera_sri": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 15.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Espera Sri",
+            "description": "Opcional (1..15s). Segundos de espera no bloqueante."
+          }
+        },
+        "type": "object",
+        "required": [
+          "motivos"
+        ],
+        "title": "NotaDebitoB2BCreate"
+      },
+      "PagoB2BCreate": {
+        "properties": {
+          "forma_pago": {
+            "type": "string",
+            "title": "Forma Pago",
+            "description": "Código SRI de la forma de pago (ej: '01' Efectivo, '16' Débito, '19' Crédito, '20' Transferencia)."
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Total",
+            "description": "Monto o valor correspondiente a esta forma de pago."
+          },
+          "plazo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plazo",
+            "description": "Plazo de pago si aplica."
+          },
+          "unidad_tiempo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad Tiempo",
+            "description": "Unidad de tiempo para el plazo (ej: 'dias', 'meses', 'anios').",
+            "default": "dias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "forma_pago",
+          "total"
+        ],
+        "title": "PagoB2BCreate"
+      },
+      "ProductoCreate": {
+        "properties": {
+          "codigo_principal": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Codigo Principal"
+          },
+          "codigo_auxiliar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Auxiliar"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "precio_unitario": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,15}0*$)\\d{0,8}\\.\\d{0,6}0*$)"
+              }
+            ],
+            "title": "Precio Unitario"
+          },
+          "tipo_producto": {
+            "type": "string",
+            "title": "Tipo Producto",
+            "default": "BIEN"
+          },
+          "iva": {
+            "type": "string",
+            "title": "Iva",
+            "default": "15"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo",
+            "default": true
+          },
+          "categoria_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria Id"
+          },
+          "imagen_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Url"
+          },
+          "stock_actual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Actual",
+            "default": "0.0000"
+          },
+          "stock_minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Minimo",
+            "default": "0.0000"
+          },
+          "controlar_stock": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controlar Stock",
+            "default": false
+          },
+          "codigo_barras": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Barras"
+          },
+          "permite_fraccion": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permite Fraccion",
+            "default": false
+          },
+          "es_compuesto": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Es Compuesto",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo_principal",
+          "nombre",
+          "precio_unitario"
+        ],
+        "title": "ProductoCreate"
+      },
+      "ProductoResponse": {
+        "properties": {
+          "codigo_principal": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Codigo Principal"
+          },
+          "codigo_auxiliar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Auxiliar"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "precio_unitario": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,15}0*$)\\d{0,8}\\.\\d{0,6}0*$)",
+            "title": "Precio Unitario"
+          },
+          "tipo_producto": {
+            "type": "string",
+            "title": "Tipo Producto",
+            "default": "BIEN"
+          },
+          "iva": {
+            "type": "string",
+            "title": "Iva",
+            "default": "15"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo",
+            "default": true
+          },
+          "categoria_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria Id"
+          },
+          "imagen_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Url"
+          },
+          "stock_actual": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Actual",
+            "default": "0.0000"
+          },
+          "stock_minimo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Minimo",
+            "default": "0.0000"
+          },
+          "controlar_stock": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controlar Stock",
+            "default": false
+          },
+          "codigo_barras": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Barras"
+          },
+          "permite_fraccion": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permite Fraccion",
+            "default": false
+          },
+          "es_compuesto": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Es Compuesto",
+            "default": false
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "tenant_id": {
+            "type": "integer",
+            "title": "Tenant Id"
+          },
+          "tiempo_procesamiento_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Procesamiento Ms"
+          },
+          "duracion_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo_principal",
+          "nombre",
+          "precio_unitario",
+          "id",
+          "tenant_id"
+        ],
+        "title": "ProductoResponse"
+      },
+      "ProductoUpdate": {
+        "properties": {
+          "codigo_principal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Principal"
+          },
+          "codigo_auxiliar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Auxiliar"
+          },
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "precio_unitario": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,15}0*$)\\d{0,8}\\.\\d{0,6}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Unitario"
+          },
+          "tipo_producto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Producto"
+          },
+          "iva": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iva"
+          },
+          "activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activo"
+          },
+          "categoria_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria Id"
+          },
+          "imagen_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Url"
+          },
+          "stock_actual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Actual"
+          },
+          "stock_minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Minimo"
+          },
+          "controlar_stock": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controlar Stock"
+          },
+          "codigo_barras": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Barras"
+          },
+          "permite_fraccion": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permite Fraccion"
+          },
+          "es_compuesto": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Es Compuesto"
+          }
+        },
+        "type": "object",
+        "title": "ProductoUpdate"
+      },
+      "ReenviarCorreoB2BRequest": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Correo alterno opcional. Si se omite, usa el correo del cliente."
+          }
+        },
+        "type": "object",
+        "title": "ReenviarCorreoB2BRequest"
+      },
+      "RetencionB2BCreate": {
+        "properties": {
+          "sujeto_retenido": {
+            "$ref": "#/components/schemas/SujetoRetenidoB2B",
+            "description": "Datos del sujeto a quien se efectúa la retención."
+          },
+          "periodo_fiscal": {
+            "type": "string",
+            "title": "Periodo Fiscal",
+            "description": "Período fiscal obligatorio en formato MM/YYYY (ej: '09/2026')."
+          },
+          "docs_sustento": {
+            "items": {
+              "$ref": "#/components/schemas/DocSustentoRetencionB2BCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Docs Sustento",
+            "description": "Lista de facturas u otros documentos que se retienen."
+          },
+          "establecimiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Establecimiento",
+            "description": "Código de establecimiento emisor."
+          },
+          "punto_emision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punto Emision",
+            "description": "Código de punto de emisión."
+          },
+          "secuencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secuencial",
+            "description": "Secuencial personalizado de 9 dígitos."
+          },
+          "ambiente": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambiente",
+            "description": "1=Pruebas, 2=Producción."
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones",
+            "description": "Observaciones para el RIDE."
+          },
+          "campos_adicionales": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campos Adicionales",
+            "description": "Campos adicionales."
+          },
+          "referencia_externa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Externa",
+            "description": "ID único de orden en tu POS/ERP."
+          },
+          "tiempo_espera_sri": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 15.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo Espera Sri",
+            "description": "Opcional (1..15s). Segundos de espera no bloqueante."
+          }
+        },
+        "type": "object",
+        "required": [
+          "sujeto_retenido",
+          "periodo_fiscal",
+          "docs_sustento"
+        ],
+        "title": "RetencionB2BCreate"
+      },
+      "SujetoRetenidoB2B": {
+        "properties": {
+          "identificacion": {
+            "type": "string",
+            "title": "Identificacion",
+            "description": "RUC, Cédula o Pasaporte del sujeto a quien se le retiene."
+          },
+          "tipo_identificacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Identificacion",
+            "description": "'04' RUC, '05' Cédula, '06' Pasaporte."
+          },
+          "razon_social": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razon Social",
+            "description": "Razón Social o Nombre del proveedor/sujeto retenido."
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion",
+            "description": "Dirección del sujeto retenido.",
+            "default": "Quito"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Correo electrónico para enviar RIDE y XML."
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono",
+            "description": "Teléfono de contacto."
+          },
+          "tipo_sujeto_retenido": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Sujeto Retenido",
+            "description": "Opcional según normativa SRI."
+          },
+          "parte_relacionada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parte Relacionada",
+            "description": "'SI' o 'NO' parte relacionada.",
+            "default": "NO"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identificacion"
+        ],
+        "title": "SujetoRetenidoB2B"
+      },
+      "TransportistaB2BCreate": {
+        "properties": {
+          "razon_social": {
+            "type": "string",
+            "title": "Razon Social",
+            "description": "Razón social o nombre completo del transportista."
+          },
+          "tipo_identificacion": {
+            "type": "string",
+            "title": "Tipo Identificacion",
+            "description": "Tipo ID del transportista ('04' RUC, '05' Cédula)."
+          },
+          "identificacion": {
+            "type": "string",
+            "title": "Identificacion",
+            "description": "Número de identificación del transportista."
+          },
+          "placa": {
+            "type": "string",
+            "title": "Placa",
+            "description": "Placa del vehículo de transporte."
+          }
+        },
+        "type": "object",
+        "required": [
+          "razon_social",
+          "tipo_identificacion",
+          "identificacion",
+          "placa"
+        ],
+        "title": "TransportistaB2BCreate"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ErrorB2BResponse": {
+        "type": "object",
+        "title": "ErrorB2BResponse",
+        "description": "Estructura uniforme de error devuelta por los endpoints /api/v1/b2b/*",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ],
+            "description": "Mensaje accionable en español ecuatoriano o lista de errores de validación."
+          },
+          "error_code": {
+            "type": "string",
+            "example": "INVALID_IDENTIFICATION",
+            "description": "Código estable legible por máquina (UNAUTHORIZED_API_KEY, RATE_LIMIT_EXCEEDED, IDEMPOTENCY_PAYLOAD_MISMATCH, CERT_EXPIRED, etc.)."
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identificador único de trazabilidad coincidente con la cabecera X-Request-ID."
+          }
+        },
+        "required": [
+          "detail",
+          "error_code"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Llave API B2B generada en app.emite.ec/desarrolladores (formato id.secreto)."
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Alternativa equivalente: Authorization: Bearer <API_KEY>"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.emite.ec",
+      "description": "API B2B EMITE (use 'ambiente': 1 en payload para Pruebas SRI o 'ambiente': 2 para Producción)"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    },
+    {
+      "BearerAuth": []
+    }
+  ]
+}
