@@ -3551,10 +3551,10 @@
           "secuencial": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
@@ -3772,10 +3772,10 @@
           "secuencial": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
@@ -4009,10 +4009,10 @@
           "secuencial": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
@@ -4244,10 +4244,10 @@
           "secuencial": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
@@ -4434,10 +4434,10 @@
           "secuencial": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
@@ -4546,10 +4546,10 @@
           "plazo": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
@@ -5179,10 +5179,10 @@
           "secuencial": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
@@ -5424,13 +5424,6 @@
           "type": {
             "type": "string",
             "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
           }
         },
         "type": "object",
