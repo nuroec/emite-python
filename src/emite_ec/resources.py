@@ -22,6 +22,7 @@ from .models import (
     CuentaResponse,
     EliminarResponse,
     EmiteResponse,
+    EnviarWhatsAppResponse,
     FormatoRide,
     ProductoCreate,
     ProductoResponse,
@@ -282,6 +283,28 @@ class ComprobantesResource:
         res: ReenviarCorreoResponse = meta.data
         return res
 
+    def enviar_whatsapp(
+        self,
+        id_o_clave: Union[int, str],
+        *,
+        timeout: Optional[float] = None,
+        headers: Optional[Mapping[str, str]] = None,
+    ) -> EnviarWhatsAppResponse:
+        """Reenvia por WhatsApp el aviso de un comprobante autorizado en produccion (maximo 2).
+
+        202 con el aviso en cola. Errores: 400 (pruebas o no autorizado), 403 PLAN_WHATSAPP_DISABLED,
+        404 DOCUMENT_NOT_FOUND y 409 por motivo operativo (LIMITE_REENVIOS, SIN_CUPO, BLOQUEADO_BYO...).
+        """
+        ref = quote(str(id_o_clave), safe="")
+        meta = self._transport.request(
+            method="POST",
+            path=f"/comprobantes/{ref}/enviar-whatsapp",
+            timeout=timeout,
+            headers=headers,
+        )
+        res: EnviarWhatsAppResponse = meta.data
+        return res
+
     def eliminar(
         self,
         id_o_clave: Union[int, str],
@@ -480,6 +503,28 @@ class AsyncComprobantesResource:
             headers=headers,
         )
         res: ReenviarCorreoResponse = meta.data
+        return res
+
+    async def enviar_whatsapp(
+        self,
+        id_o_clave: Union[int, str],
+        *,
+        timeout: Optional[float] = None,
+        headers: Optional[Mapping[str, str]] = None,
+    ) -> EnviarWhatsAppResponse:
+        """Reenvia por WhatsApp el aviso de un comprobante autorizado en produccion (maximo 2).
+
+        202 con el aviso en cola. Errores: 400 (pruebas o no autorizado), 403 PLAN_WHATSAPP_DISABLED,
+        404 DOCUMENT_NOT_FOUND y 409 por motivo operativo (LIMITE_REENVIOS, SIN_CUPO, BLOQUEADO_BYO...).
+        """
+        ref = quote(str(id_o_clave), safe="")
+        meta = await self._transport.request(
+            method="POST",
+            path=f"/comprobantes/{ref}/enviar-whatsapp",
+            timeout=timeout,
+            headers=headers,
+        )
+        res: EnviarWhatsAppResponse = meta.data
         return res
 
     async def eliminar(

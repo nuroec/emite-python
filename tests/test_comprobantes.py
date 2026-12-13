@@ -346,3 +346,64 @@ async def test_async_client_emite_y_descarga() -> None:
         assert pdf == b"%PDF-ASYNC-58MM"
         assert consulta_async["cobertura_parcial"] is True
         assert cli.last_request_id == "req-async-1"
+
+
+def _handler_enviar_whatsapp(llamadas: list[tuple[str, str, bytes]]) -> Any:
+    def handler(request: httpx.Request) -> httpx.Response:
+        llamadas.append((request.method, request.url.path, request.content))
+        if request.url.path == "/api/v1/b2b/comprobantes/101/enviar-whatsapp":
+            return httpx.Response(
+                202,
+                json={
+                    "exito": True,
+                    "mensaje_id": 1287,
+                    "estado": "EN_COLA",
+                    "destinatario_mascara": "+5939****4567",
+                    "reenvios_restantes": 1,
+                    "mensaje": "Aviso por WhatsApp encolado para envio.",
+                },
+            )
+        if request.url.path == "/api/v1/b2b/comprobantes/102/enviar-whatsapp":
+            return httpx.Response(
+                409,
+                json={
+                    "detail": "Se alcanzo el maximo de reenvios.",
+                    "error_code": "LIMITE_REENVIOS",
+                },
+            )
+        return httpx.Response(404, json={"detail": "Not found"})
+
+    return handler
+
+
+def test_r2_enviar_whatsapp_sync_202_y_409() -> None:
+    """R2 1.2.0: enviar_whatsapp hace POST sin cuerpo, acepta 202 y propaga 409 con error_code."""
+    from emite_ec import EmiteError
+
+    llamadas: list[tuple[str, str, bytes]] = []
+    transport = httpx.MockTransport(_handler_enviar_whatsapp(llamadas))
+    with EmiteClient(api_key="emite_live_abc", transport=transport) as cliente:
+        res = cliente.comprobantes.enviar_whatsapp(101)
+        assert res["estado"] == "EN_COLA"
+        assert res["destinatario_mascara"] == "+5939****4567"
+        assert res["reenvios_restantes"] == 1
+        assert llamadas[0][0] == "POST"
+        assert llamadas[0][2] == b""
+
+        with pytest.raises(EmiteError) as exc:
+            cliente.comprobantes.enviar_whatsapp(102)
+        assert exc.value.error_code == "LIMITE_REENVIOS"
+        assert exc.value.status == 409
+        # Sin Idempotency-Key el POST no se reintenta: un solo intento por llamada.
+        assert len(llamadas) == 2
+
+
+@pytest.mark.asyncio
+async def test_r2_enviar_whatsapp_async_202() -> None:
+    """R2 1.2.0: paridad async de enviar_whatsapp."""
+    llamadas: list[tuple[str, str, bytes]] = []
+    transport = httpx.MockTransport(_handler_enviar_whatsapp(llamadas))
+    async with AsyncEmiteClient(api_key="emite_live_abc", transport=transport) as cli:
+        res = await cli.comprobantes.enviar_whatsapp(101)
+        assert res["mensaje_id"] == 1287
+        assert llamadas == [("POST", "/api/v1/b2b/comprobantes/101/enviar-whatsapp", b"")]

@@ -107,6 +107,8 @@ class FacturaCreate(_FacturaReq, total=False):
     propina: Optional[NumeroValor]
     referencia_externa: Optional[str]
     tiempo_espera_sri: Optional[int]
+    enviar_whatsapp: Optional[bool]
+    whatsapp_telefono: Optional[str]
 
 
 class _LiquidacionReq(TypedDict):
@@ -125,6 +127,8 @@ class LiquidacionCompraCreate(_LiquidacionReq, total=False):
     campos_adicionales: Optional[list[CampoAdicional]]
     referencia_externa: Optional[str]
     tiempo_espera_sri: Optional[int]
+    enviar_whatsapp: Optional[bool]
+    whatsapp_telefono: Optional[str]
 
 
 class _DetalleNCReq(TypedDict):
@@ -157,6 +161,8 @@ class NotaCreditoCreate(_NotaCreditoReq, total=False):
     campos_adicionales: Optional[list[CampoAdicional]]
     referencia_externa: Optional[str]
     tiempo_espera_sri: Optional[int]
+    enviar_whatsapp: Optional[bool]
+    whatsapp_telefono: Optional[str]
 
 
 class _MotivoNDReq(TypedDict):
@@ -187,6 +193,8 @@ class NotaDebitoCreate(_NotaDebitoReq, total=False):
     campos_adicionales: Optional[list[CampoAdicional]]
     referencia_externa: Optional[str]
     tiempo_espera_sri: Optional[int]
+    enviar_whatsapp: Optional[bool]
+    whatsapp_telefono: Optional[str]
 
 
 class TransportistaGuiaCreate(TypedDict):
@@ -243,6 +251,8 @@ class GuiaRemisionCreate(_GuiaRemisionReq, total=False):
     campos_adicionales: Optional[list[CampoAdicional]]
     referencia_externa: Optional[str]
     tiempo_espera_sri: Optional[int]
+    enviar_whatsapp: Optional[bool]
+    whatsapp_telefono: Optional[str]
 
 
 class _SujetoRetenidoReq(TypedDict):
@@ -303,6 +313,8 @@ class RetencionCreate(_RetencionReq, total=False):
     campos_adicionales: Optional[list[CampoAdicional]]
     referencia_externa: Optional[str]
     tiempo_espera_sri: Optional[int]
+    enviar_whatsapp: Optional[bool]
+    whatsapp_telefono: Optional[str]
 
 
 class _ClienteCreateReq(TypedDict):
@@ -471,6 +483,8 @@ class ComprobanteResponse(TypedDict, total=False):
     esta_anulada_por_nc: Optional[bool]
     saldo_pendiente: Optional[str]
     total_anulado_nc: Optional[str]
+    whatsapp_estado: Optional[str]
+    whatsapp_motivo: Optional[str]
 
 
 class ConsultaValidezResponse(TypedDict, total=False):
@@ -515,6 +529,25 @@ class ReenviarCorreoRequest(TypedDict, total=False):
     email: Optional[str]
 
 
+class EnviarWhatsAppResponse(TypedDict, total=False):
+    """Respuesta 202 de POST /comprobantes/{id}/enviar-whatsapp (API 1.2.0). Sin telefono en claro."""
+
+    exito: bool
+    mensaje_id: int
+    estado: str
+    destinatario_mascara: Optional[str]
+    reenvios_restantes: int
+    mensaje: str
+
+
+class CuentaWhatsApp(TypedDict, total=False):
+    """Bloque whatsapp de GET /cuenta (API 1.2.0). Sin tokens ni IDs de Meta."""
+
+    disponible: bool
+    modo: Optional[str]
+    cupo_restante: Optional[int]
+
+
 class ReenviarCorreoResponse(TypedDict):
     exito: bool
     email: str
@@ -534,6 +567,7 @@ class CuentaResponse(TypedDict, total=False):
     limites: dict[str, Any]
     certificado_digital: dict[str, Any]
     establecimientos: list[dict[str, Any]]
+    whatsapp: CuentaWhatsApp
 
 
 class CatalogosResponse(TypedDict, total=False):

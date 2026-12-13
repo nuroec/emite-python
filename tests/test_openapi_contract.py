@@ -43,19 +43,19 @@ def test_metadatos_y_seguridad_openapi() -> None:
     assert api_key_scheme["name"] == "X-API-Key"
 
 
-def test_cobertura_completa_22_paths_y_29_operaciones() -> None:
-    """Garantiza cobertura 1:1 de los 22 paths (29 operaciones HTTP) en Sync y Async."""
+def test_cobertura_completa_23_paths_y_30_operaciones() -> None:
+    """Garantiza cobertura 1:1 de los 23 paths (30 operaciones HTTP) en Sync y Async."""
     spec = _cargar_openapi()
     paths: dict[str, dict[str, Any]] = spec["paths"]
 
-    assert len(paths) == 22
+    assert len(paths) == 23
     total_ops = sum(
         1
         for methods in paths.values()
         for m in methods.keys()
         if m.lower() in {"get", "post", "put", "delete", "patch"}
     )
-    assert total_ops == 29
+    assert total_ops == 30
 
     mapa_esperado: dict[tuple[str, str], str] = {
         ("POST", "/api/v1/b2b/comprobantes/factura"): "facturas.emitir",
@@ -78,6 +78,10 @@ def test_cobertura_completa_22_paths_y_29_operaciones() -> None:
             "POST",
             "/api/v1/b2b/comprobantes/{id}/reenviar-correo",
         ): "comprobantes.reenviar_correo",
+        (
+            "POST",
+            "/api/v1/b2b/comprobantes/{id}/enviar-whatsapp",
+        ): "comprobantes.enviar_whatsapp",
         ("POST", "/api/v1/b2b/clientes"): "clientes.crear",
         ("GET", "/api/v1/b2b/clientes"): "clientes.listar",
         ("GET", "/api/v1/b2b/clientes/{id}"): "clientes.obtener",

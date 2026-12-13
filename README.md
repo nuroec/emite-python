@@ -100,12 +100,21 @@ asyncio.run(main())
 | `07` | Comprobante de retencion | `emite.retenciones.emitir(payload)` |
 
 Adicionalmente:
-- `emite.comprobantes`: `listar`, `obtener`, `consultar_validez`, `descargar_xml`, `descargar_ride`, `descargar_pdf`, `reenviar_correo`, `eliminar`, `anular`, `esperar_autorizacion`.
+- `emite.comprobantes`: `listar`, `obtener`, `consultar_validez`, `descargar_xml`, `descargar_ride`, `descargar_pdf`, `reenviar_correo`, `enviar_whatsapp` (1.2.0), `eliminar`, `anular`, `esperar_autorizacion`.
 - `emite.clientes`: `crear`, `listar`, `obtener`, `actualizar`, `eliminar`.
 - `emite.productos`: `crear`, `listar`, `obtener`, `actualizar`, `eliminar`.
 - `emite.catalogos`: `obtener`, `obtener_retenciones`.
 - `emite.consultas`: `identificacion(numero)` (consulta RUC SRI + Supercias en sociedades `'9'` o cedula con minimizacion LOPDP).
 - `emite.cuenta`: `obtener`, `obtener_estado_suscripcion`.
+
+### Aviso opcional por WhatsApp (API 1.2.0)
+
+Los 6 payloads de emision aceptan `enviar_whatsapp` (`None` mantiene el envio automatico, `False` lo omite, `True` aplica los mismos guardas) y `whatsapp_telefono` (solo produccion y receptor distinto de consumidor final). El detalle del comprobante devuelve `whatsapp_estado` y `whatsapp_motivo`, y `cuenta.obtener()` incluye el bloque `whatsapp`. El canal WhatsApp nunca bloquea la emision SRI.
+
+```python
+res = emite.comprobantes.enviar_whatsapp(496)  # 202: aviso en cola (maximo 2 reenvios)
+print(res["estado"], res["destinatario_mascara"], res["reenvios_restantes"])
+```
 
 ## POS: espera sincrona opcional y polling
 
